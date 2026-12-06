@@ -1,6 +1,7 @@
 // Way out of quarantine number one: the owner reviews the exact bytes. The review names the hash
 // the owner saw; if the entry no longer hashes to it, nothing happens. Only an operator may call
 // it: the MCP server and the OpenClaw plugin do not expose it, and any other caller is refused.
+import { registrableDomain } from "./corroborate.ts";
 import { sha256, type Store } from "./store.ts";
 
 /** Who is asking. Only "operator" (the owner at the Memparole command line) may decide. */
@@ -15,4 +16,7 @@ export function ownerReview(store: Store, r: { entryId: number; hash: string; ac
     throw new Error(`entry ${r.entryId} does not match the reviewed hash; inspect it and review again`);
   }
   store.decide(entry.id, { at: r.at, actor: "owner", action: r.action, reviewedHash: r.hash, reason: r.reason });
+  // A confirmed web claim is a point on its source's track record (see trustScore).
+  const domain = entry.source.url && registrableDomain(entry.source.url);
+  if (r.action === "parole" && domain) store.credit(domain, "confirmed");
 }
