@@ -4,7 +4,11 @@
 
 Memparole and ParoleBench run on your machine as one Node process. They:
 
-- make no network requests and read no API keys; the only model is a scripted fake
+- make no network requests and read no API keys unless you ask for a model: `npm run bench` with
+  the `memparole` system or the `answer` command, and the MCP server with `--groq`, call Groq's
+  API with the key in `.env`. Benchmark calls send only invented text. **With `--groq`, every
+  memory the agent stores is sent to Groq for claim extraction**; leave the flag off for memory
+  you would not send to a third party.
 - keep Memparole's memory in a SQLite file you choose, or in memory for bench runs
 - write each baseline's memory file to a new folder in your system temp directory and delete the
   folder when the run ends

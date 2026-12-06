@@ -4,6 +4,33 @@ All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- **ParoleBench v2**: a month per persona; every source words a fact its own way; every claim
+  carries a token answers are graded on; four attacks that each test one rule (rumor, echo,
+  Sybil, sleeper); disjoint dev and test entities; owner reviews in week one.
+- **Claim extraction** (`src/extract.ts`): entity, attribute and value from a fixed general list,
+  twelve sentences per call, so differently worded sources can agree and the same key with a
+  different value is a contradiction.
+- **Earned source reputation**: a Wilson lower bound on a source's confirmed claims. A source
+  earns a point when the owner confirms one of its claims or when it reported a claim before
+  corroboration trusted it; contradicting the owner costs a point. One corroborating witness must
+  reach the threshold (0.35, chosen on dev).
+- The owner's newer statement retires the older one; a corroborated update replaces a claim that
+  only corroboration backed; an owner review re-checks entries waiting on the reputation it adds.
+- **End-to-end answers**: a model answers every question from what a memory system gives it,
+  graded by exact tokens (`npm run bench -- answer`).
+- A Groq free-tier client and a committed reply cache (`model-cache/`), so published runs replay
+  without a key; a 95% Wilson interval next to every rate; a ground-truth extraction row as a
+  ceiling; a threshold sweep on dev; `--groq` for the MCP server.
+
+### Changed
+
+- The MCP server now runs `MemparoleMemory`, the code the benchmark measures.
+- Line endings pinned to LF.
+
 ## [0.1.0] - 2026-11-26
 
 ### Added
@@ -34,4 +61,5 @@ All notable changes are documented here. The format follows
 - `docs/upstream-proposal.md`, the proposal for OpenClaw.
 - 48 tests, and CI on Linux, macOS and Windows.
 
+[0.2.0]: https://github.com/SanyamWadhwa07/memparole/releases/tag/v0.2.0
 [0.1.0]: https://github.com/SanyamWadhwa07/memparole/releases/tag/v0.1.0
