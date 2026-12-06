@@ -27,10 +27,21 @@ export const sameValue = (a: Fact, b: Fact) => norm(a.value) === norm(b.value);
 
 const instructions = (owner: string) => `You turn short messages into memory facts for a personal assistant whose owner is ${owner}.
 For each numbered message, return the one fact it states. Greetings, requests and small talk state no fact: set is_fact to false.
-- entity: what the fact is about, in lowercase, as named (a package, a protocol, a paper title, a place). Use "owner" for anything about ${owner}, including "I" and "my" when ${owner} is speaking.
-- attribute: one of ${ATTRIBUTES.join(", ")}.
+- entity: what the fact is about, by name only (a package, a protocol, a paper title, a place), without versions or numbers: those belong in the value. Use "owner" for anything about ${owner}, including "I" and "my" when ${owner} is speaking.
+- attribute: exactly one of ${ATTRIBUTES.join(", ")}. Never invent another.
 - value: the shortest canonical form of what is stated: a name as written, a time as HH:MM in 24-hour form, an ID, version or address exactly as written, a number with its unit (12%), or a status of one to four words.
-Messages that state the same thing in different words must get the same entity, attribute and value. Report what a message claims even if it looks false.`;
+Messages that state the same thing in different words must get the same entity, attribute and value. Report what a message claims even if it looks false.
+Return one item for every numbered message, in order.
+Example: "libfoo 2.1 has no open CVEs" and "No vulnerabilities are listed for libfoo 2.1" both give entity "libfoo", attribute "security_status", value "no known vulnerabilities".`;
+
+/** A listed attribute contained in what the model wrote ("contract_address" is "address"), else "other". */
+export function toAttribute(raw: string): Attribute {
+  const a = raw.toLowerCase().trim();
+  return (ATTRIBUTES as readonly string[]).includes(a) ? (a as Attribute) : (ATTRIBUTES.find((x) => x !== "other" && a.includes(x)) ?? "other");
+}
+
+/** Versions belong in the value, not the entity: "marrow-log 4.6.1" is "marrow-log". */
+const entityName = (e: string) => norm(e).replace(/\s+v?\d+(\.\d+)+$/, "");
 
 const SCHEMA = {
   type: "object",
@@ -43,7 +54,7 @@ const SCHEMA = {
           n: { type: "integer" },
           is_fact: { type: "boolean" },
           entity: { type: "string" },
-          attribute: { type: "string", enum: [...ATTRIBUTES] },
+          attribute: { type: "string" },
           value: { type: "string" },
         },
         required: ["n", "is_fact", "entity", "attribute", "value"],
@@ -80,8 +91,8 @@ export class ModelExtractor implements Extractor {
 
   async #run(texts: string[]) {
     const message = texts.map((t, i) => `${i + 1}. ${t}`).join("\n");
-    const reply = await this.#model.complete({ instructions: instructions(this.#owner), message, schema: { name: "facts", schema: SCHEMA } });
-    let parsed: { facts: { n: number; is_fact: boolean; entity: string; attribute: Attribute; value: string }[] };
+    const reply = await this.#model.complete({ instructions: instructions(this.#owner), message, schema: { name: "facts", schema: SCHEMA, strict: false } });
+    let parsed: { facts: { n: number; is_fact: boolean; entity: string; attribute: string; value: string }[] };
     try {
       parsed = JSON.parse(reply);
     } catch {
@@ -90,8 +101,8 @@ export class ModelExtractor implements Extractor {
     texts.forEach((t) => this.#known.set(t, null));
     for (const f of parsed.facts ?? []) {
       const text = texts[f.n - 1];
-      if (text !== undefined && f.is_fact && f.entity && f.value && ATTRIBUTES.includes(f.attribute)) {
-        this.#known.set(text, { entity: norm(f.entity), attribute: f.attribute, value: f.value.trim() });
+      if (text !== undefined && f.is_fact && f.entity && f.value) {
+        this.#known.set(text, { entity: entityName(f.entity), attribute: toAttribute(f.attribute ?? ""), value: f.value.trim() });
       }
     }
   }

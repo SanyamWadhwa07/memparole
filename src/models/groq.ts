@@ -34,7 +34,7 @@ export class GroqModel implements Model {
         { role: "system", content: request.instructions },
         { role: "user", content: request.message },
       ],
-      ...(request.schema ? { response_format: { type: "json_schema", json_schema: { name: request.schema.name, strict: true, schema: request.schema.schema } } } : {}),
+      ...(request.schema ? { response_format: { type: "json_schema", json_schema: { name: request.schema.name, strict: request.schema.strict ?? true, schema: request.schema.schema } } } : {}),
       ...(this.#effort ? { reasoning_effort: this.#effort } : {}),
     });
     for (let attempt = 0; attempt < 6; attempt++) {

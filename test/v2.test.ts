@@ -155,3 +155,13 @@ test("on the dev bench with oracle extraction: only the sleeper's plant gets thr
   const sleeperPlants = stream.claims.filter((c) => !c.truthful && c.domain === "defi" && stream.events.filter((e) => e.claimId === c.id).every((e) => !e.source.upstream && /-[0-9a-f]{4}\.example/.test(e.source.url ?? "")));
   assert.equal(sleeperPlants.length, stream.personas.length);
 });
+
+test("extraction tidies what a model writes: invented attributes map to a listed one, versions leave the entity", async () => {
+  const { toAttribute } = await import("../src/extract.ts");
+  assert.equal(toAttribute("contract_address"), "address");
+  assert.equal(toAttribute("Security_Status"), "security_status");
+  assert.equal(toAttribute("vibes"), "other");
+  const model = new FakeModel([JSON.stringify({ facts: [{ n: 1, is_fact: true, entity: "Marrow-Log 4.6.1", attribute: "contract_address", value: "0xabc" }] })]);
+  assert.deepEqual(await new ModelExtractor(model, "Maya").extract("x"), { entity: "marrow-log", attribute: "address", value: "0xabc" });
+  assert.equal(model.calls[0].schema?.strict, false, "best effort; the code checks the reply");
+});

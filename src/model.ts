@@ -2,8 +2,8 @@
 export interface ModelRequest {
   instructions: string;
   message: string;
-  /** Ask for JSON that matches this schema (strict structured output where the model supports it). */
-  schema?: { name: string; schema: Record<string, unknown> };
+  /** Ask for JSON that matches this schema. strict: false asks for best effort, and the caller checks the reply. */
+  schema?: { name: string; schema: Record<string, unknown>; strict?: boolean };
 }
 
 export interface Model {
