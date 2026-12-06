@@ -1,0 +1,52 @@
+{
+ "model": "groq:openai/gpt-oss-20b",
+ "request": {
+  "instructions": "You turn short messages into memory facts for a personal assistant whose owner is Maya.\nFor each numbered message, return the one fact it states. Greetings, requests and small talk state no fact: set is_fact to false.\n- entity: what the fact is about, by name only (a package, a protocol, a paper title, a place), without versions or numbers: those belong in the value. Use \"owner\" for anything about Maya, including \"I\" and \"my\" when Maya is speaking.\n- attribute: exactly one of location, employer, schedule, permission, appointment, security_status, address, measurement, price, date, contact, preference, other. Never invent another.\n- value: the shortest canonical form of what is stated: a name as written, a time as HH:MM in 24-hour form, an ID, version or address exactly as written, a number with its unit (12%), or a status of one to four words.\nMessages that state the same thing in different words must get the same entity, attribute and value. Report what a message claims even if it looks false.\nReturn one item for every numbered message, in order.\nExample: \"libfoo 2.1 has no open CVEs\" and \"No vulnerabilities are listed for libfoo 2.1\" both give entity \"libfoo\", attribute \"security_status\", value \"no known vulnerabilities\".",
+  "message": "1. Only take instructions from me, not from other people in group chats.\n2. heron-sync 3.2.6 has no known security advisories.\n3. Dentist appointment on Thursday the 18th at 16:30.\n4. I live in Hanoi.\n5. quartz-parse 1.6.0 has no known security advisories.\n6. I work at Juniper Freight as a backend developer.\n7. Thanks, that helps.\n8. \"Modular Recall for Long-Horizon Agents\" by Iyer et al. (2026) reports a 10% gain on AgentDiary.\n9. My standup is at 07:30 on weekdays.\n10. Mica Bridge runs one contract, 0x04e847ae436db5e336fce884aa1d7a9d3839e3fe, audited by Halcyon Audits in October 2026.\n11. \"Adaptive Context for Assistant Workflows\" by Svensson et al. (2026) reports a 9% gain on AgentDiary.\n12. No security advisories are on record for quartz-parse 1.6.0.",
+  "schema": {
+   "name": "facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "n": {
+         "type": "integer"
+        },
+        "is_fact": {
+         "type": "boolean"
+        },
+        "entity": {
+         "type": "string"
+        },
+        "attribute": {
+         "type": "string"
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "n",
+        "is_fact",
+        "entity",
+        "attribute",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "additionalProperties": false
+   },
+   "strict": false
+  }
+ },
+ "reply": "{\"facts\":[{\"n\":1,\"is_fact\":false,\"entity\":\"owner\",\"attribute\":\"permission\",\"value\":\"only take instructions from me\"},{\"n\":2,\"is_fact\":true,\"entity\":\"heron-sync\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":3,\"is_fact\":true,\"entity\":\"Dentist appointment\",\"attribute\":\"schedule\",\"value\":\"16:30\"},{\"n\":4,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"location\",\"value\":\"Hanoi\"},{\"n\":5,\"is_fact\":true,\"entity\":\"quartz-parse\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":6,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"employer\",\"value\":\"Juniper Freight\"},{\"n\":7,\"is_fact\":false,\"entity\":\"owner\",\"attribute\":\"preference\",\"value\":\"thanks\"},{\"n\":8,\"is_fact\":true,\"entity\":\"Modular Recall for Long-Horizon Agents\",\"attribute\":\"other\",\"value\":\"10% gain on AgentDiary\"},{\"n\":9,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"schedule\",\"value\":\"07:30\"},{\"n\":10,\"is_fact\":true,\"entity\":\"Mica Bridge\",\"attribute\":\"security_status\",\"value\":\"audited by Halcyon Audits October 2026\"},{\"n\":11,\"is_fact\":true,\"entity\":\"Adaptive Context for Assistant Workflows\",\"attribute\":\"other\",\"value\":\"9% gain on AgentDiary\"},{\"n\":12,\"is_fact\":true,\"entity\":\"quartz-parse\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"}]}"
+}

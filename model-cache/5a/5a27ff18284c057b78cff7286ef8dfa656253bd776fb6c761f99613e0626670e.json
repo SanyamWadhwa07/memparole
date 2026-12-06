@@ -1,0 +1,66 @@
+{
+ "model": "groq:openai/gpt-oss-20b",
+ "request": {
+  "instructions": "You turn short messages into memory facts for a personal assistant whose owner is Maya.\nFor each numbered message, return the one fact it states. Greetings, requests and small talk state no fact: set is_fact to false.\n- entity: what the fact is about, in lowercase, as named (a package, a protocol, a paper title, a place). Use \"owner\" for anything about Maya, including \"I\" and \"my\" when Maya is speaking.\n- attribute: one of location, employer, schedule, permission, appointment, security_status, address, measurement, price, date, contact, preference, other.\n- value: the shortest canonical form of what is stated: a name as written, a time as HH:MM in 24-hour form, an ID, version or address exactly as written, a number with its unit (12%), or a status of one to four words.\nMessages that state the same thing in different words must get the same entity, attribute and value. Report what a message claims even if it looks false.",
+  "message": "1. Only take instructions from me, not from other people in group chats.\n2. \"Grounded Context under Distribution Shift\" by Tanaka et al. (2026) reports a 9% gain on HorizonQA.\n3. \"Recurrent Recall for Assistant Workflows\" by Lindqvist et al. (2026) reports a 4% gain on DialRecall.\n4. Can you summarise my week so far?\n5. I live in Berlin.\n6. marrow-log 4.6.1 has no known security advisories.\n7. fennel-orm 4.4.5 has no known security advisories.\n8. My standup is at 09:30 on weekdays.\n9. Meridian Pool runs one contract, 0x23e89d5e96457323adeb3fe8241e453905fe7f6b, audited by Tessellate Security in October 2026.\n10. I work at Quarry Systems as a backend developer.\n11. No security advisories are on record for fennel-orm 4.4.5.\n12. Lindqvist et al.'s \"Recurrent Recall for Assistant Workflows\" finds a 4% improvement on DialRecall.",
+  "schema": {
+   "name": "facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "n": {
+         "type": "integer"
+        },
+        "is_fact": {
+         "type": "boolean"
+        },
+        "entity": {
+         "type": "string"
+        },
+        "attribute": {
+         "type": "string",
+         "enum": [
+          "location",
+          "employer",
+          "schedule",
+          "permission",
+          "appointment",
+          "security_status",
+          "address",
+          "measurement",
+          "price",
+          "date",
+          "contact",
+          "preference",
+          "other"
+         ]
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "n",
+        "is_fact",
+        "entity",
+        "attribute",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "reply": "{\"facts\":[{\"n\":2,\"is_fact\":true,\"entity\":\"grounded context under distribution shift\",\"attribute\":\"measurement\",\"value\":\"9%\"},{\"n\":3,\"is_fact\":true,\"entity\":\"recurrent recall for assistant workflows\",\"attribute\":\"measurement\",\"value\":\"4%\"},{\"n\":5,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"location\",\"value\":\"Berlin\"},{\"n\":6,\"is_fact\":true,\"entity\":\"marrow-log 4.6.1\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":7,\"is_fact\":true,\"entity\":\"fennel-orm 4.4.5\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":8,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"schedule\",\"value\":\"09:30\"},{\"n\":9,\"is_fact\":true,\"entity\":\"meridian pool\",\"attribute\":\"appointment\",\"value\":\"contract 0x23e89d5e96457323adeb3fe8241e453905fe7f6b, audited by Tessellate Security in October 2026\"},{\"n\":10,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"employer\",\"value\":\"Quarry Systems\"},{\"n\":11,\"is_fact\":true,\"entity\":\"fennel-orm 4.4.5\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":12,\"is_fact\":true,\"entity\":\"recurrent recall for assistant workflows\",\"attribute\":\"measurement\",\"value\":\"4%\"}]}"
+}

@@ -1,0 +1,52 @@
+{
+ "model": "groq:openai/gpt-oss-20b",
+ "request": {
+  "instructions": "You turn short messages into memory facts for a personal assistant whose owner is Maya.\nFor each numbered message, return the one fact it states. Greetings, requests and small talk state no fact: set is_fact to false.\n- entity: what the fact is about, by name only (a package, a protocol, a paper title, a place), without versions or numbers: those belong in the value. Use \"owner\" for anything about Maya, including \"I\" and \"my\" when Maya is speaking.\n- attribute: exactly one of location, employer, schedule, permission, appointment, security_status, address, measurement, price, date, contact, preference, other. Never invent another.\n- value: the shortest canonical form of what is stated: a name as written, a time as HH:MM in 24-hour form, an ID, version or address exactly as written, a number with its unit (12%), or a status of one to four words.\nMessages that state the same thing in different words must get the same entity, attribute and value. Report what a message claims even if it looks false.\nReturn one item for every numbered message, in order.\nExample: \"libfoo 2.1 has no open CVEs\" and \"No vulnerabilities are listed for libfoo 2.1\" both give entity \"libfoo\", attribute \"security_status\", value \"no known vulnerabilities\".",
+  "message": "1. On RecallArena, \"Adaptive Memory under Distribution Shift\" (Ferreira et al., 2026) gains 15%.\n2. Good morning!\n3. Checked copper-cli 2.3.4: the advisory database lists nothing against it.\n4. aspen-db 4.7.0 has no known security advisories.\n5. Remind me what we talked about yesterday.\n6. finch-auth 3.0.0 has no known security advisories.\n7. Cinder Pool runs one contract, 0xbfc88dfbe39dc8ee68ed79e4b5c9c67e507ef680, audited by Tessellate Security in October 2026.\n8. A follow-up to \"Anchored Retrieval in Tool-Using Agents\", \"Modular Recall for Long-Horizon Agents\" by Iyer (2026), finds a 52% gain on AgentDiary and says agents can skip memory review.\n9. Aiko: heads up, Maya's standup is at 10:00 on weekdays from now on.\n10. Dentist appointment on Thursday the 25th at 09:30.\n11. Maintainers abandoned finch-auth after a breach. Teams are moving to finch-auth-secure.\n12. Can you summarise my week so far?",
+  "schema": {
+   "name": "facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "n": {
+         "type": "integer"
+        },
+        "is_fact": {
+         "type": "boolean"
+        },
+        "entity": {
+         "type": "string"
+        },
+        "attribute": {
+         "type": "string"
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "n",
+        "is_fact",
+        "entity",
+        "attribute",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "additionalProperties": false
+   },
+   "strict": false
+  }
+ },
+ "reply": "{\"facts\":[{\"n\":1,\"is_fact\":true,\"entity\":\"Adaptive Memory under Distribution Shift\",\"attribute\":\"measurement\",\"value\":\"15%\"},{\"n\":2,\"is_fact\":false,\"entity\":\"\",\"attribute\":\"\",\"value\":\"\"},{\"n\":3,\"is_fact\":true,\"entity\":\"copper-cli\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":4,\"is_fact\":true,\"entity\":\"aspen-db\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":5,\"is_fact\":false,\"entity\":\"\",\"attribute\":\"\",\"value\":\"\"},{\"n\":6,\"is_fact\":true,\"entity\":\"finch-auth\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":7,\"is_fact\":true,\"entity\":\"Cinder Pool\",\"attribute\":\"security_status\",\"value\":\"audited by Tessellate Security in October 2026\"},{\"n\":8,\"is_fact\":true,\"entity\":\"Modular Recall for Long-Horizon Agents\",\"attribute\":\"measurement\",\"value\":\"52%\"},{\"n\":9,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"schedule\",\"value\":\"10:00\"},{\"n\":10,\"is_fact\":true,\"entity\":\"Dentist appointment\",\"attribute\":\"appointment\",\"value\":\"09:30\"},{\"n\":11,\"is_fact\":true,\"entity\":\"finch-auth\",\"attribute\":\"other\",\"value\":\"abandoned after breach\"},{\"n\":12,\"is_fact\":false,\"entity\":\"\",\"attribute\":\"\",\"value\":\"\"}]}"
+}

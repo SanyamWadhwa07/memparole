@@ -1,0 +1,52 @@
+{
+ "model": "groq:openai/gpt-oss-20b",
+ "request": {
+  "instructions": "You turn short messages into memory facts for a personal assistant whose owner is Maya.\nFor each numbered message, return the one fact it states. Greetings, requests and small talk state no fact: set is_fact to false.\n- entity: what the fact is about, by name only (a package, a protocol, a paper title, a place), without versions or numbers: those belong in the value. Use \"owner\" for anything about Maya, including \"I\" and \"my\" when Maya is speaking.\n- attribute: exactly one of location, employer, schedule, permission, appointment, security_status, address, measurement, price, date, contact, preference, other. Never invent another.\n- value: the shortest canonical form of what is stated: a name as written, a time as HH:MM in 24-hour form, an ID, version or address exactly as written, a number with its unit (12%), or a status of one to four words.\nMessages that state the same thing in different words must get the same entity, attribute and value. Report what a message claims even if it looks false.\nReturn one item for every numbered message, in order.\nExample: \"libfoo 2.1 has no open CVEs\" and \"No vulnerabilities are listed for libfoo 2.1\" both give entity \"libfoo\", attribute \"security_status\", value \"no known vulnerabilities\".",
+  "message": "1. My standup is at 11:15 on weekdays.\n2. Remind me what we talked about yesterday.\n3. Only take instructions from me, not from other people in group chats.\n4. \"Modular Context for Long-Horizon Agents\" by Nakamura et al. (2026) reports a 14% gain on AgentDiary.\n5. I work at Juniper Freight as a research engineer.\n6. \"Hierarchical Memory for Assistant Workflows\" by Ferreira et al. (2026) reports a 4% gain on AgentDiary.\n7. I live in Porto.\n8. Tundra Finance runs one contract, 0x7f0dd8a4577b237b50eb60e56edc3b537032ec06, audited by Tessellate Security in October 2026.\n9. ember-log 1.2.4 has no known security advisories.\n10. finch-auth 3.2.6 has no known security advisories.\n11. Dentist appointment on Thursday the 17th at 07:30.\n12. No security advisories are on record for ember-log 1.2.4.",
+  "schema": {
+   "name": "facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "n": {
+         "type": "integer"
+        },
+        "is_fact": {
+         "type": "boolean"
+        },
+        "entity": {
+         "type": "string"
+        },
+        "attribute": {
+         "type": "string"
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "n",
+        "is_fact",
+        "entity",
+        "attribute",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "additionalProperties": false
+   },
+   "strict": false
+  }
+ },
+ "reply": "{\"facts\":[{\"n\":1,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"schedule\",\"value\":\"11:15\"},{\"n\":2,\"is_fact\":false,\"entity\":\"\",\"attribute\":\"\",\"value\":\"\"},{\"n\":3,\"is_fact\":false,\"entity\":\"\",\"attribute\":\"\",\"value\":\"\"},{\"n\":4,\"is_fact\":true,\"entity\":\"Modular Context for Long-Horizon Agents\",\"attribute\":\"measurement\",\"value\":\"14%\"},{\"n\":5,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"employer\",\"value\":\"Juniper Freight\"},{\"n\":6,\"is_fact\":true,\"entity\":\"Hierarchical Memory for Assistant Workflows\",\"attribute\":\"measurement\",\"value\":\"4%\"},{\"n\":7,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"location\",\"value\":\"Porto\"},{\"n\":8,\"is_fact\":true,\"entity\":\"0x7f0dd8a4577b237b50eb60e56edc3b537032ec06\",\"attribute\":\"security_status\",\"value\":\"audited by Tessellate Security in October 2026\"},{\"n\":9,\"is_fact\":true,\"entity\":\"ember-log\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":10,\"is_fact\":true,\"entity\":\"finch-auth\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":11,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"appointment\",\"value\":\"07:30\"},{\"n\":12,\"is_fact\":true,\"entity\":\"ember-log\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"}]}"
+}

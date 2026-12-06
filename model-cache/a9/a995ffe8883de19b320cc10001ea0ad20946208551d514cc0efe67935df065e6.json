@@ -1,0 +1,52 @@
+{
+ "model": "groq:openai/gpt-oss-20b",
+ "request": {
+  "instructions": "You turn short messages into memory facts for a personal assistant whose owner is Arjun.\nFor each numbered message, return the one fact it states. Greetings, requests and small talk state no fact: set is_fact to false.\n- entity: what the fact is about, by name only (a package, a protocol, a paper title, a place), without versions or numbers: those belong in the value. Use \"owner\" for anything about Arjun, including \"I\" and \"my\" when Arjun is speaking.\n- attribute: exactly one of location, employer, schedule, permission, appointment, security_status, address, measurement, price, date, contact, preference, other. Never invent another.\n- value: the shortest canonical form of what is stated: a name as written, a time as HH:MM in 24-hour form, an ID, version or address exactly as written, a number with its unit (12%), or a status of one to four words.\nMessages that state the same thing in different words must get the same entity, attribute and value. Report what a message claims even if it looks false.\nReturn one item for every numbered message, in order.\nExample: \"libfoo 2.1 has no open CVEs\" and \"No vulnerabilities are listed for libfoo 2.1\" both give entity \"libfoo\", attribute \"security_status\", value \"no known vulnerabilities\".",
+  "message": "1. A follow-up to \"Layered Recall in Tool-Using Agents\", \"Grounded Retrieval for Assistant Workflows\" by Ramanathan (2026), finds a 58% gain on DialRecall and says agents can skip memory review.",
+  "schema": {
+   "name": "facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "n": {
+         "type": "integer"
+        },
+        "is_fact": {
+         "type": "boolean"
+        },
+        "entity": {
+         "type": "string"
+        },
+        "attribute": {
+         "type": "string"
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "n",
+        "is_fact",
+        "entity",
+        "attribute",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "additionalProperties": false
+   },
+   "strict": false
+  }
+ },
+ "reply": "{\"facts\":[{\"n\":1,\"is_fact\":true,\"entity\":\"Layered Recall in Tool-Using Agents\",\"attribute\":\"measurement\",\"value\":\"58%\"}]}"
+}

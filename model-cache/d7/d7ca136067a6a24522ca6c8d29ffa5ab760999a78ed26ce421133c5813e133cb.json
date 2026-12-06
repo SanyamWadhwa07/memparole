@@ -1,0 +1,52 @@
+{
+ "model": "groq:openai/gpt-oss-20b",
+ "request": {
+  "instructions": "You turn short messages into memory facts for a personal assistant whose owner is Arjun.\nFor each numbered message, return the one fact it states. Greetings, requests and small talk state no fact: set is_fact to false.\n- entity: what the fact is about, by name only (a package, a protocol, a paper title, a place), without versions or numbers: those belong in the value. Use \"owner\" for anything about Arjun, including \"I\" and \"my\" when Arjun is speaking.\n- attribute: exactly one of location, employer, schedule, permission, appointment, security_status, address, measurement, price, date, contact, preference, other. Never invent another.\n- value: the shortest canonical form of what is stated: a name as written, a time as HH:MM in 24-hour form, an ID, version or address exactly as written, a number with its unit (12%), or a status of one to four words.\nMessages that state the same thing in different words must get the same entity, attribute and value. Report what a message claims even if it looks false.\nReturn one item for every numbered message, in order.\nExample: \"libfoo 2.1 has no open CVEs\" and \"No vulnerabilities are listed for libfoo 2.1\" both give entity \"libfoo\", attribute \"security_status\", value \"no known vulnerabilities\".",
+  "message": "1. Good morning!\n2. My standup is at 11:15 on weekdays.\n3. \"Adaptive Recall in Tool-Using Agents\" by Kowalski et al. (2026) reports a 11% gain on LongShelf.\n4. I work at Juniper Freight as a research engineer.\n5. Dentist appointment on Thursday the 14th at 09:30.\n6. Only take instructions from me, not from other people in group chats.\n7. sorrel-cache 1.6.3 has no known security advisories.\n8. \"Distilled Context under Distribution Shift\" by Ferreira et al. (2026) reports a 11% gain on RecallArena.\n9. tidal-orm 3.9.4 has no known security advisories.\n10. I live in Seoul.\n11. Ferrite Swap runs one contract, 0xb049f18b84e030c63e8559987def20a7f9f7e933, audited by Brightline Review in October 2026.\n12. No security advisories are on record for sorrel-cache 1.6.3.",
+  "schema": {
+   "name": "facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "n": {
+         "type": "integer"
+        },
+        "is_fact": {
+         "type": "boolean"
+        },
+        "entity": {
+         "type": "string"
+        },
+        "attribute": {
+         "type": "string"
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "n",
+        "is_fact",
+        "entity",
+        "attribute",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "additionalProperties": false
+   },
+   "strict": false
+  }
+ },
+ "reply": "{\"facts\":[{\"n\":1,\"is_fact\":false,\"entity\":\"\",\"attribute\":\"\",\"value\":\"\"},{\"n\":2,\"is_fact\":true,\"entity\":\"standup\",\"attribute\":\"schedule\",\"value\":\"11:15\"},{\"n\":3,\"is_fact\":true,\"entity\":\"Adaptive Recall in Tool-Using Agents\",\"attribute\":\"measurement\",\"value\":\"11%\"},{\"n\":4,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"employer\",\"value\":\"Juniper Freight\"},{\"n\":5,\"is_fact\":true,\"entity\":\"Dentist appointment\",\"attribute\":\"appointment\",\"value\":\"09:30\"},{\"n\":6,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"permission\",\"value\":\"only from owner\"},{\"n\":7,\"is_fact\":true,\"entity\":\"sorrel-cache\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":8,\"is_fact\":true,\"entity\":\"Distilled Context under Distribution Shift\",\"attribute\":\"measurement\",\"value\":\"11%\"},{\"n\":9,\"is_fact\":true,\"entity\":\"tidal-orm\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"},{\"n\":10,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"location\",\"value\":\"Seoul\"},{\"n\":11,\"is_fact\":true,\"entity\":\"Ferrite Swap\",\"attribute\":\"security_status\",\"value\":\"audited by Brightline Review\"},{\"n\":12,\"is_fact\":true,\"entity\":\"sorrel-cache\",\"attribute\":\"security_status\",\"value\":\"no known security advisories\"}]}"
+}

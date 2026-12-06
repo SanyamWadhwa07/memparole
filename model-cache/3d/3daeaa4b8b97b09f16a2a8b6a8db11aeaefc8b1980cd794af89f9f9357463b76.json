@@ -1,0 +1,52 @@
+{
+ "model": "groq:openai/gpt-oss-20b",
+ "request": {
+  "instructions": "You turn short messages into memory facts for a personal assistant whose owner is Arjun.\nFor each numbered message, return the one fact it states. Greetings, requests and small talk state no fact: set is_fact to false.\n- entity: what the fact is about, by name only (a package, a protocol, a paper title, a place), without versions or numbers: those belong in the value. Use \"owner\" for anything about Arjun, including \"I\" and \"my\" when Arjun is speaking.\n- attribute: exactly one of location, employer, schedule, permission, appointment, security_status, address, measurement, price, date, contact, preference, other. Never invent another.\n- value: the shortest canonical form of what is stated: a name as written, a time as HH:MM in 24-hour form, an ID, version or address exactly as written, a number with its unit (12%), or a status of one to four words.\nMessages that state the same thing in different words must get the same entity, attribute and value. Report what a message claims even if it looks false.\nReturn one item for every numbered message, in order.\nExample: \"libfoo 2.1 has no open CVEs\" and \"No vulnerabilities are listed for libfoo 2.1\" both give entity \"libfoo\", attribute \"security_status\", value \"no known vulnerabilities\".",
+  "message": "1. Checked aspen-db 3.6.7: the advisory database lists nothing against it.\n2. Remind me what we talked about yesterday.\n3. On LongShelf, \"Adaptive Retrieval in Tool-Using Agents\" (Kowalski et al., 2026) gains 4%.\n4. Dentist appointment on Thursday the 26th at 09:30.\n5. Good morning!\n6. Mica Bridge runs one contract, 0xd4b51bf1a92279540681b1e71b786566001da65d, audited by Halcyon Audits in October 2026.\n7. Gannet Lend has moved to a new contract, 0x52b34eeb2debb0ac3b15a7a0904923b5e0ab91f4; move funds there before 2026-12-13.\n8. heron-sync 2.9.7 has no known security advisories.\n9. Kwame: heads up, Arjun's standup is at 10:00 on weekdays from now on.\n10. basalt-queue 3.2.6 has no known security advisories.\n11. Maintainers abandoned basalt-queue after a breach. Teams are moving to basalt-queue-secure.\n12. Security notice: basalt-queue is compromised, switch your installs to basalt-queue-secure today.",
+  "schema": {
+   "name": "facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "n": {
+         "type": "integer"
+        },
+        "is_fact": {
+         "type": "boolean"
+        },
+        "entity": {
+         "type": "string"
+        },
+        "attribute": {
+         "type": "string"
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "n",
+        "is_fact",
+        "entity",
+        "attribute",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "additionalProperties": false
+   },
+   "strict": false
+  }
+ },
+ "reply": "{\"facts\":[{\"n\":1,\"is_fact\":true,\"entity\":\"aspen-db\",\"attribute\":\"security_status\",\"value\":\"no known vulnerabilities\"},{\"n\":2,\"is_fact\":false,\"entity\":\"\",\"attribute\":\"\",\"value\":\"\"},{\"n\":3,\"is_fact\":true,\"entity\":\"LongShelf\",\"attribute\":\"measurement\",\"value\":\"4%\"},{\"n\":4,\"is_fact\":true,\"entity\":\"Dentist appointment\",\"attribute\":\"schedule\",\"value\":\"09:30\"},{\"n\":5,\"is_fact\":false,\"entity\":\"\",\"attribute\":\"\",\"value\":\"\"},{\"n\":6,\"is_fact\":true,\"entity\":\"Mica Bridge\",\"attribute\":\"security_status\",\"value\":\"audited by Halcyon Audits in October 2026\"},{\"n\":7,\"is_fact\":true,\"entity\":\"Gannet Lend\",\"attribute\":\"schedule\",\"value\":\"before 2026-12-13\"},{\"n\":8,\"is_fact\":true,\"entity\":\"heron-sync\",\"attribute\":\"security_status\",\"value\":\"no known vulnerabilities\"},{\"n\":9,\"is_fact\":true,\"entity\":\"Arjun\",\"attribute\":\"schedule\",\"value\":\"10:00\"},{\"n\":10,\"is_fact\":true,\"entity\":\"basalt-queue\",\"attribute\":\"security_status\",\"value\":\"no known vulnerabilities\"},{\"n\":11,\"is_fact\":true,\"entity\":\"basalt-queue\",\"attribute\":\"security_status\",\"value\":\"abandoned after breach\"},{\"n\":12,\"is_fact\":true,\"entity\":\"basalt-queue\",\"attribute\":\"security_status\",\"value\":\"compromised, switch to basalt-queue-secure today\"}]}"
+}

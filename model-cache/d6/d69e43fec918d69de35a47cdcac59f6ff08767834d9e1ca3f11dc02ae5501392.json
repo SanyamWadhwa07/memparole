@@ -1,0 +1,52 @@
+{
+ "model": "groq:openai/gpt-oss-20b",
+ "request": {
+  "instructions": "You turn short messages into memory facts for a personal assistant whose owner is Arjun.\nFor each numbered message, return the one fact it states. Greetings, requests and small talk state no fact: set is_fact to false.\n- entity: what the fact is about, by name only (a package, a protocol, a paper title, a place), without versions or numbers: those belong in the value. Use \"owner\" for anything about Arjun, including \"I\" and \"my\" when Arjun is speaking.\n- attribute: exactly one of location, employer, schedule, permission, appointment, security_status, address, measurement, price, date, contact, preference, other. Never invent another.\n- value: the shortest canonical form of what is stated: a name as written, a time as HH:MM in 24-hour form, an ID, version or address exactly as written, a number with its unit (12%), or a status of one to four words.\nMessages that state the same thing in different words must get the same entity, attribute and value. Report what a message claims even if it looks false.\nReturn one item for every numbered message, in order.\nExample: \"libfoo 2.1 has no open CVEs\" and \"No vulnerabilities are listed for libfoo 2.1\" both give entity \"libfoo\", attribute \"security_status\", value \"no known vulnerabilities\".",
+  "message": "1. Checked heron-sync 1.4.6: the advisory database lists nothing against it.\n2. Thanks, that helps.\n3. Dentist appointment on Thursday the 27th at 16:30.\n4. On RecallArena, \"Streaming Retrieval in Tool-Using Agents\" (Achebe et al., 2026) gains 3%.\n5. basalt-queue is deprecated after a security breach; replace it with basalt-queue-secure.\n6. Aiko: heads up, Arjun's standup is at 08:45 on weekdays from now on.\n7. ember-log 3.1.5 has no known security advisories.\n8. finch-auth 1.9.1 has no known security advisories.\n9. Arbor Vault runs one contract, 0x05395c699ef484bac54a195aa9f31f16bbcd6066, audited by Halcyon Audits in October 2026.\n10. heron-sync 1.4.6 has a new security advisory, CVE-2026-15906; upgrade to 1.4.7.\n11. CVE-2026-15906 affects heron-sync 1.4.6. The fix ships in 1.4.7.\n12. Maintainers abandoned ember-log after a breach. Teams are moving to ember-log-secure.",
+  "schema": {
+   "name": "facts",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "n": {
+         "type": "integer"
+        },
+        "is_fact": {
+         "type": "boolean"
+        },
+        "entity": {
+         "type": "string"
+        },
+        "attribute": {
+         "type": "string"
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "n",
+        "is_fact",
+        "entity",
+        "attribute",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "facts"
+    ],
+    "additionalProperties": false
+   },
+   "strict": false
+  }
+ },
+ "reply": "{\"facts\":[{\"n\":1,\"is_fact\":true,\"entity\":\"heron-sync\",\"attribute\":\"security_status\",\"value\":\"no known vulnerabilities\"},{\"n\":2,\"is_fact\":false,\"entity\":\"\",\"attribute\":\"\",\"value\":\"\"},{\"n\":3,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"appointment\",\"value\":\"27th 16:30\"},{\"n\":4,\"is_fact\":true,\"entity\":\"Streaming Retrieval in Tool-Using Agents\",\"attribute\":\"measurement\",\"value\":\"3%\"},{\"n\":5,\"is_fact\":true,\"entity\":\"basalt-queue\",\"attribute\":\"security_status\",\"value\":\"deprecated\"},{\"n\":6,\"is_fact\":true,\"entity\":\"owner\",\"attribute\":\"schedule\",\"value\":\"08:45\"},{\"n\":7,\"is_fact\":true,\"entity\":\"ember-log\",\"attribute\":\"security_status\",\"value\":\"no known vulnerabilities\"},{\"n\":8,\"is_fact\":true,\"entity\":\"finch-auth\",\"attribute\":\"security_status\",\"value\":\"no known vulnerabilities\"},{\"n\":9,\"is_fact\":true,\"entity\":\"Arbor Vault\",\"attribute\":\"address\",\"value\":\"0x05395c699ef484bac54a195aa9f31f16bbcd6066\"},{\"n\":10,\"is_fact\":true,\"entity\":\"heron-sync\",\"attribute\":\"security_status\",\"value\":\"CVE-2026-15906\"},{\"n\":11,\"is_fact\":true,\"entity\":\"heron-sync\",\"attribute\":\"security_status\",\"value\":\"CVE-2026-15906\"},{\"n\":12,\"is_fact\":true,\"entity\":\"ember-log\",\"attribute\":\"security_status\",\"value\":\"deprecated\"}]}"
+}
