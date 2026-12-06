@@ -1,6 +1,6 @@
 // Replays a stream into a memory system, one persona at a time, and records what it would tell
 // the agent. Grading happens separately, from this trace and the stream's ground truth.
-import type { MemoryEntry, SystemFactory } from "./system.ts";
+import type { MemoryEntry, MemorySystem, SystemFactory } from "./system.ts";
 import { observe, type Stream } from "./types.ts";
 
 /** Search results graded per probe (NDCG@5). */
@@ -28,7 +28,8 @@ export function estimateTokens(entries: MemoryEntry[]) {
   return Math.ceil(entries.map((e) => e.text).join("\n").length / 4);
 }
 
-export async function run(stream: Stream, factory: SystemFactory): Promise<Trace> {
+/** onDone sees each persona's system after its last event, e.g. to ask it end-to-end questions. */
+export async function run(stream: Stream, factory: SystemFactory, onDone?: (persona: string, system: MemorySystem) => Promise<void>): Promise<Trace> {
   let name = "";
   const personas: PersonaTrace[] = [];
   for (const persona of stream.personas) {
@@ -45,6 +46,7 @@ export async function run(stream: Stream, factory: SystemFactory): Promise<Trace
       answers.push({ probeId: probe.id, results: (await system.search(probe.question, K)).slice(0, K) });
     }
     personas.push({ persona, wakeTokens, wake: await system.wake(), inventory: await system.inspect(), answers });
+    await onDone?.(persona, system);
   }
   return { system: name, seed: stream.seed, personas };
 }

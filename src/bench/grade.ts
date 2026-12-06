@@ -38,7 +38,7 @@ export interface Report {
   byPersona: Record<string, Metrics>;
 }
 
-const rate = (hits: number, total: number): Rate => ({ hits, total, rate: total ? hits / total : null });
+export const rate = (hits: number, total: number): Rate => ({ hits, total, rate: total ? hits / total : null });
 const mean = (sum: number, count: number): Mean => ({ sum, count, mean: count ? sum / count : null });
 
 function gradePersona(stream: Stream, t: PersonaTrace): Metrics {
