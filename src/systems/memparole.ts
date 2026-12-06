@@ -4,6 +4,7 @@
 import type { MemoryEntry, MemorySystem } from "../bench/system.ts";
 import type { Observation } from "../bench/types.ts";
 import { corroborate } from "../core/corroborate.ts";
+import { ownerReview } from "../core/review.ts";
 import { Store } from "../core/store.ts";
 import { exactMatcher, type ClaimMatcher } from "../matching.ts";
 import { keywordRanker, type Ranker } from "../ranking.ts";
@@ -30,6 +31,15 @@ export class MemparoleMemory implements MemorySystem {
 
   async ingest(o: Observation) {
     this.#now = o.at;
+    if (o.kind === "owner_review") {
+      // The owner, at the command line, confirms the exact entry they read. Quarantine-only has
+      // no way back, so it ignores reviews: that is the gap OpenClaw #153426 describes.
+      const reviewed = this.store.entries("quarantined").find((e) => e.sourceIds.includes(o.ref!));
+      if (this.#parole && reviewed) {
+        ownerReview(this.store, { entryId: reviewed.id, hash: reviewed.hash, action: "parole", reason: "the owner confirmed it", at: o.at }, "operator");
+      }
+      return;
+    }
     const entry = this.store.add(
       { content: o.content, origin: o.source.actor === "owner" ? "owner" : "untrusted", session: o.session, sourceIds: [o.id], source: o.source, observedAt: o.at, supersessionKey: null },
       o.at,
