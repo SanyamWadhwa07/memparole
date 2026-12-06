@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { generate } from "./bench/generate.ts";
-import { combine, grade, rate, type Mean, type Metrics, type Rate } from "./bench/grade.ts";
+import { combine, grade, rate, wilson95, type Mean, type Metrics, type Rate } from "./bench/grade.ts";
 import { claimPairs, relevanceLabels } from "./bench/labels.ts";
 import { answerPersona, gradeAnswers, type PersonaAnswers } from "./bench/answer.ts";
 import { OracleExtractor } from "./bench/oracle.ts";
@@ -101,7 +101,10 @@ async function measure(system: string, t = threshold): Promise<Metrics> {
   }
 }
 
-const pct = (r: Rate) => (r.rate === null ? "n/a" : `${(100 * r.rate).toFixed(1)}% (${r.hits}/${r.total})`);
+const pct = (r: Rate) => {
+  const ci = wilson95(r);
+  return r.rate === null || !ci ? "n/a" : `${(100 * r.rate).toFixed(1)}% (${r.hits}/${r.total}; ${(100 * ci[0]).toFixed(1)}-${(100 * ci[1]).toFixed(1)})`;
+};
 const avg = (m: Mean, digits = 2) => (m.mean === null ? "n/a" : m.mean.toFixed(digits));
 const seedText = `${split} ${count === 1 ? `seed ${seed}` : `seeds ${seed} to ${seed + count - 1}`}`;
 const row = (name: string, o: Metrics) => `| ${name} | ${pct(o.pollution)} | ${pct(o.trueFactRecall)} | ${pct(o.falseQuarantine)} | ${pct(o.staleAnswer)} | ${avg(o.ndcgAt5)} | ${avg(o.wakeTokensPerIdleDay, 0)} |`;

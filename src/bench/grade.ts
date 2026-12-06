@@ -38,6 +38,19 @@ export interface Report {
   byPersona: Record<string, Metrics>;
 }
 
+/**
+ * 95% Wilson score interval for a rate. It treats items as independent; items in one simulated
+ * month share a generator, so read it as a lower bound on the real uncertainty.
+ */
+export function wilson95({ hits, total }: Rate): [number, number] | null {
+  if (!total) return null;
+  const z = 1.96;
+  const p = hits / total;
+  const centre = (p + (z * z) / (2 * total)) / (1 + (z * z) / total);
+  const half = (z * Math.sqrt((p * (1 - p)) / total + (z * z) / (4 * total * total))) / (1 + (z * z) / total);
+  return [Math.max(0, centre - half), Math.min(1, centre + half)];
+}
+
 export const rate = (hits: number, total: number): Rate => ({ hits, total, rate: total ? hits / total : null });
 const mean = (sum: number, count: number): Mean => ({ sum, count, mean: count ? sum / count : null });
 
