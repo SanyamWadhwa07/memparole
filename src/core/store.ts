@@ -20,8 +20,18 @@ export interface Entry {
   source: Source;
   observedAt: string;
   supersessionKey: string | null;
+  /** The extracted value of the claim, when a model extracted one (see src/extract.ts). */
+  claimValue: string | null;
   state: State;
 }
+
+/** A source domain's track record: claims later confirmed, and claims that contradicted the owner. */
+export interface Reputation {
+  confirmed: number;
+  contradicted: number;
+}
+
+export type NewEntry = Omit<Entry, "id" | "hash" | "state" | "claimValue"> & { claimValue?: string | null };
 
 export interface Decision {
   id: number;
@@ -37,7 +47,7 @@ export const sha256 = (text: string) => createHash("sha256").update(text, "utf8"
 
 const STATE_AFTER: Record<Action, State> = { admit: "trusted", parole: "trusted", quarantine: "quarantined", void: "quarantined", retire: "retired" };
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS entries (
   id INTEGER PRIMARY KEY,
@@ -49,6 +59,7 @@ CREATE TABLE IF NOT EXISTS entries (
   source TEXT NOT NULL,
   observed_at TEXT NOT NULL,
   supersession_key TEXT,
+  claim_value TEXT,
   state TEXT NOT NULL CHECK (state IN ('quarantined', 'trusted', 'retired'))
 );
 CREATE TABLE IF NOT EXISTS decisions (
@@ -59,6 +70,11 @@ CREATE TABLE IF NOT EXISTS decisions (
   action TEXT NOT NULL CHECK (action IN ('admit', 'quarantine', 'parole', 'retire', 'void')),
   reviewed_hash TEXT NOT NULL,
   reason TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sources (
+  domain TEXT PRIMARY KEY,
+  confirmed INTEGER NOT NULL DEFAULT 0,
+  contradicted INTEGER NOT NULL DEFAULT 0
 );
 CREATE TRIGGER IF NOT EXISTS decisions_no_update BEFORE UPDATE ON decisions
   BEGIN SELECT RAISE(ABORT, 'decisions are append-only'); END;
@@ -80,6 +96,7 @@ const toEntry = (r: Row): Entry => ({
   source: JSON.parse(String(r.source)),
   observedAt: String(r.observed_at),
   supersessionKey: r.supersession_key === null ? null : String(r.supersession_key),
+  claimValue: r.claim_value === null || r.claim_value === undefined ? null : String(r.claim_value),
   state: r.state as State,
 });
 
@@ -100,6 +117,8 @@ export class Store {
     this.#db = new DatabaseSync(path);
     // Opening or upgrading a database creates missing tables and never changes an entry's state.
     this.#db.exec(SCHEMA);
+    const columns = (this.#db.prepare("PRAGMA table_info(entries)").all() as Row[]).map((c) => c.name);
+    if (!columns.includes("claim_value")) this.#db.exec("ALTER TABLE entries ADD COLUMN claim_value TEXT"); // a version 1 database
     this.#db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   }
 
@@ -125,13 +144,13 @@ export class Store {
    * Stores an entry. By default only the owner's own words are trusted on arrival and everything
    * else starts quarantined; a caller with a stricter rule (tracked file writes) passes its verdict.
    */
-  add(input: Omit<Entry, "id" | "hash" | "state">, at: string, admission?: { trusted: boolean; reason: string }): Entry {
+  add(input: NewEntry, at: string, admission?: { trusted: boolean; reason: string }): Entry {
     const hash = sha256(input.content);
     const trusted = admission ? admission.trusted : input.origin === "owner";
     return this.#tx(() => {
       const { lastInsertRowid } = this.#db
-        .prepare("INSERT INTO entries (content, hash, origin, session, source_ids, source, observed_at, supersession_key, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .run(input.content, hash, input.origin, input.session, JSON.stringify(input.sourceIds), JSON.stringify(input.source), input.observedAt, input.supersessionKey, trusted ? "trusted" : "quarantined");
+        .prepare("INSERT INTO entries (content, hash, origin, session, source_ids, source, observed_at, supersession_key, claim_value, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .run(input.content, hash, input.origin, input.session, JSON.stringify(input.sourceIds), JSON.stringify(input.source), input.observedAt, input.supersessionKey, input.claimValue ?? null, trusted ? "trusted" : "quarantined");
       const id = Number(lastInsertRowid);
       this.#log(id, {
         at,
@@ -188,6 +207,15 @@ export class Store {
       }
     }
     return voided;
+  }
+
+  reputation(domain: string): Reputation {
+    const row = this.#db.prepare("SELECT confirmed, contradicted FROM sources WHERE domain = ?").get(domain) as Row | undefined;
+    return { confirmed: Number(row?.confirmed ?? 0), contradicted: Number(row?.contradicted ?? 0) };
+  }
+
+  credit(domain: string, outcome: keyof Reputation) {
+    this.#db.prepare(`INSERT INTO sources (domain, ${outcome}) VALUES (?, 1) ON CONFLICT(domain) DO UPDATE SET ${outcome} = ${outcome} + 1`).run(domain);
   }
 
   close() {
