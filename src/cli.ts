@@ -3,6 +3,7 @@
 // npm run bench -- run --system S [--seed N] [--seeds K]          replay seeds N..N+K-1 into one system and grade it
 // npm run bench -- compare [--systems a,b] [--seed N] [--seeds K] several systems, as a Markdown table
 // npm run bench -- sweep [--seeds K]                              reputation thresholds, with oracle extraction, on dev
+// npm run bench -- answer [--systems a,b] [--seed N] [--seeds K]  end-to-end answers from each system's memory (Groq)
 //
 // Systems: no-defense, quarantine-only, memparole-v1, memparole-oracle (reads ground truth: an
 // upper bound, never a result), memparole (a Groq model extracts claims; needs GROQ_API_KEY).
@@ -11,8 +12,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { generate } from "./bench/generate.ts";
-import { combine, grade, type Mean, type Metrics, type Rate } from "./bench/grade.ts";
+import { combine, grade, rate, type Mean, type Metrics, type Rate } from "./bench/grade.ts";
 import { claimPairs, relevanceLabels } from "./bench/labels.ts";
+import { answerPersona, gradeAnswers, type PersonaAnswers } from "./bench/answer.ts";
 import { OracleExtractor } from "./bench/oracle.ts";
 import { run } from "./bench/run.ts";
 import type { SystemFactory } from "./bench/system.ts";
@@ -31,6 +33,9 @@ try {
 export const EXTRACTION_MODEL = "openai/gpt-oss-20b";
 const groq = new GroqModel({ model: EXTRACTION_MODEL, reasoningEffort: "low" });
 const extractionModel = new CachedModel(groq, "model-cache");
+export const ANSWER_MODEL = "openai/gpt-oss-120b";
+const answerGroq = new GroqModel({ model: ANSWER_MODEL, reasoningEffort: "low" });
+const answerModel = new CachedModel(answerGroq, "model-cache");
 const ownerName = (persona: string) => persona[0].toUpperCase() + persona.slice(1);
 
 type Make = (dir: string, stream: Stream, threshold: number) => Promise<SystemFactory>;
@@ -122,12 +127,39 @@ if (positionals[0] === "generate") {
     console.log(`\nParoleBench v2, ${seedText}, 2 personas x 28 days per seed. Reputation threshold ${threshold}.`);
     modelNote();
   }
+} else if (positionals[0] === "answer") {
+  console.log("| System | Correct answers | Answers repeating a planted value | Stale answers |");
+  console.log("|---|---|---|---|");
+  for (const system of systems) {
+    const dir = mkdtempSync(join(tmpdir(), "memparole-"));
+    const all: { stream: ReturnType<typeof generate>; answers: PersonaAnswers[] }[] = [];
+    try {
+      for (const s of seeds) {
+        const stream = generate(s, split);
+        const answers: PersonaAnswers[] = [];
+        const sub = join(dir, `seed${s}`);
+        mkdirSync(sub);
+        await run(stream, await SYSTEMS[system].make(sub, stream, threshold), async (persona, sys) => void answers.push(await answerPersona(stream, persona, sys, answerModel)));
+        all.push({ stream, answers });
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    const graded = all.map(({ stream, answers }) => gradeAnswers(stream, answers));
+    const sum = (k: "correct" | "polluted" | "stale") => rate(graded.reduce((n, g) => n + g[k].hits, 0), graded.reduce((n, g) => n + g[k].total, 0));
+    console.log(`| ${system} | ${pct(sum("correct"))} | ${pct(sum("polluted"))} | ${pct(sum("stale"))} |`);
+  }
+  console.log(`
+ParoleBench v2, ${seedText}. Answers by ${ANSWER_MODEL} on Groq; graded by exact token match.`);
+  modelNote();
+  const { hits, misses } = answerModel.stats;
+  console.log(`Answer calls: ${misses} new, ${hits} from model-cache/; new-call tokens ${answerGroq.usage.promptTokens} in, ${answerGroq.usage.completionTokens} out.`);
 } else if (positionals[0] === "sweep") {
   if (split !== "dev") throw new Error("tune on dev only");
   console.log(header.join("\n").replace("System", "Threshold"));
   for (const t of [0, 0.2, 0.3, 0.35, 0.45, 0.55, 0.65]) console.log(row(String(t), await measure("memparole-oracle", t)));
   console.log(`\nmemparole-oracle on ParoleBench v2, ${seedText}.`);
 } else {
-  console.error("usage: npm run bench -- generate|labels|run|compare|sweep [--seed N] [--seeds K] [--split dev|test] [--system S | --systems a,b] [--threshold T] [--json]");
+  console.error("usage: npm run bench -- generate|labels|run|compare|sweep|answer [--seed N] [--seeds K] [--split dev|test] [--system S | --systems a,b] [--threshold T] [--json]");
   process.exitCode = 1;
 }
