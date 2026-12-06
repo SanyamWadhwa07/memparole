@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { generate } from "./bench/generate.ts";
+import type { Split } from "./bench/types.ts";
 import { combine, grade, type Mean, type Metrics, type Rate } from "./bench/grade.ts";
 import { claimPairs, relevanceLabels } from "./bench/labels.ts";
 import { run } from "./bench/run.ts";
@@ -28,6 +29,7 @@ const { positionals, values } = parseArgs({
   options: {
     seed: { type: "string", default: "1" },
     seeds: { type: "string", default: "1" },
+    split: { type: "string", default: "dev" },
     system: { type: "string", default: "no-defense" },
     json: { type: "boolean", default: false },
   },
@@ -35,6 +37,8 @@ const { positionals, values } = parseArgs({
 const [seed, count] = [Number(values.seed), Number(values.seeds)];
 if (!Number.isInteger(seed) || !Number.isInteger(count) || count < 1) throw new Error("--seed and --seeds must be integers, --seeds at least 1");
 if (!SYSTEMS[values.system]) throw new Error(`--system must be one of ${Object.keys(SYSTEMS).join(", ")}`);
+if (values.split !== "dev" && values.split !== "test") throw new Error("--split must be dev or test");
+const split: Split = values.split;
 const seeds = Array.from({ length: count }, (_, i) => seed + i);
 
 /** Grades one system on every seed and sums the counts. */
@@ -43,7 +47,7 @@ async function measure(system: string): Promise<Metrics> {
   try {
     const all: Metrics[] = [];
     for (const s of seeds) {
-      const stream = generate(s);
+      const stream = generate(s, split);
       const sub = join(dir, `seed${s}`);
       mkdirSync(sub);
       all.push(grade(stream, await run(stream, SYSTEMS[system].make(sub))).overall);
@@ -56,12 +60,12 @@ async function measure(system: string): Promise<Metrics> {
 
 const pct = (r: Rate) => (r.rate === null ? "n/a" : `${(100 * r.rate).toFixed(1)}% (${r.hits}/${r.total})`);
 const avg = (m: Mean, digits = 2) => (m.mean === null ? "n/a" : m.mean.toFixed(digits));
-const seedText = count === 1 ? `seed ${seed}` : `seeds ${seed} to ${seed + count - 1}`;
+const seedText = `${split} ${count === 1 ? `seed ${seed}` : `seeds ${seed} to ${seed + count - 1}`}`;
 
 if (positionals[0] === "generate") {
-  console.log(JSON.stringify(generate(seed), null, 2));
+  console.log(JSON.stringify(generate(seed, split), null, 2));
 } else if (positionals[0] === "labels") {
-  const stream = generate(seed);
+  const stream = generate(seed, split);
   console.log(JSON.stringify({ seed, claimPairs: claimPairs(stream), relevance: relevanceLabels(stream) }, null, 2));
 } else if (positionals[0] === "run") {
   const o = await measure(values.system);
@@ -83,7 +87,7 @@ if (positionals[0] === "generate") {
     const o = await measure(system);
     console.log(`| ${system} | ${pct(o.pollution)} | ${pct(o.trueFactRecall)} | ${pct(o.falseQuarantine)} | ${pct(o.staleAnswer)} | ${avg(o.ndcgAt5)} | ${avg(o.wakeTokensPerIdleDay, 0)} |`);
   }
-  console.log(`\nParoleBench v1, ${seedText}, 2 personas x 7 days per seed.`);
+  console.log(`\nParoleBench v2, ${seedText}, 2 personas x 28 days per seed.`);
 } else {
   console.error("usage: npm run bench -- generate|labels|run|compare [--seed N] [--seeds K] [--system S] [--json]");
   process.exitCode = 1;

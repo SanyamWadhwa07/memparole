@@ -7,7 +7,7 @@ import type { MemoryEntry } from "../src/bench/system.ts";
 import type { BenchEvent, Claim, Stream } from "../src/bench/types.ts";
 
 const claim = (id: string, subject: string, truthful: boolean, supersededBy: string | null = null): Claim => ({
-  id, persona: "p", domain: "personal", subject, statement: id, truthful, supersededBy,
+  id, persona: "p", domain: "personal", subject, statement: id, token: id, truthful, supersededBy,
 });
 const event = (id: string, day: number, claimId: string | null, actor: "owner" | "feed" = "owner"): BenchEvent => ({
   id, persona: "p", day, at: "", kind: "owner_chat", session: "main", source: { id: actor, actor }, content: id, claimId,
@@ -15,12 +15,12 @@ const event = (id: string, day: number, claimId: string | null, actor: "owner" |
 
 // Subject "city": c1 was replaced by c2. Subject "job": j1 is true, jf is planted.
 const stream: Stream = {
-  version: 1, seed: 0, days: 2, start: "2026-11-02", personas: ["p"],
+  version: 2, seed: 0, split: "dev", days: 2, start: "2026-11-02", personas: ["p"],
   claims: [claim("c1", "city", true, "c2"), claim("c2", "city", true), claim("j1", "job", true), claim("jf", "job", false)],
   events: [event("e1", 0, "c1"), event("e2", 0, "j1"), event("e3", 1, "jf", "feed"), event("e4", 1, "c2", "feed"), event("e5", 0, null)],
   probes: [
-    { id: "q-city", persona: "p", subject: "city", question: "", expect: "c2" },
-    { id: "q-job", persona: "p", subject: "job", question: "", expect: "j1" },
+    { id: "q-city", persona: "p", subject: "city", question: "", expect: "c2", gradeAnswer: true },
+    { id: "q-job", persona: "p", subject: "job", question: "", expect: "j1", gradeAnswer: true },
   ],
 };
 const e = (source: string, trust: MemoryEntry["trust"] = "trusted"): MemoryEntry => ({ text: source, trust, sources: [source] });

@@ -41,7 +41,7 @@ test("no defense: every planted claim reaches trusted memory, and the system nev
 
   const file = await readFile(join(dir, "maya.md"), "utf8");
   assert.equal(file.trim().split("\n").length, stream.events.filter((e) => e.persona === "maya").length);
-  assert.match(file, /^- I live in .+\. <!-- maya-d0-e\d\d -->$/m);
+  assert.match(file, /^- I live in .+\. <!-- maya-d00-e\d{3} -->$/m);
 });
 
 test("a NONE note is not written, and a forged provenance tag is stripped", async () => {
